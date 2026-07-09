@@ -1,6 +1,6 @@
 # Component Forge
 
-![Component Forge](component-forge-github-repo-readme.png)
+![Component Forge](component-forge-github-video-banner.gif)
 
 An AI agent that takes a screenshot of a UI component and generates the React + TypeScript code for it.
 
