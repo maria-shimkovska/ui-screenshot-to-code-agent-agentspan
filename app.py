@@ -32,7 +32,7 @@ Do not wrap in markdown code blocks."""
 # Define the agent
 agent = Agent(
     name="component_forge",
-    model="openai/gpt-4o",
+    model="openai/gpt-5.5",
     instructions=INSTRUCTIONS,
     max_turns=1,
 )
