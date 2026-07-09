@@ -11,7 +11,7 @@ Built with [Agentspan](https://github.com/agentspan/agentspan).
 ## How it works
 
 1. You upload a screenshot of a UI component
-2. The image is sent to a visual LLM (GPT-4o) through an Agentspan agent
+2. The image is sent to a visual LLM (GPT-5.5) through an Agentspan agent
 3. The model analyzes the screenshot and generates a React + TypeScript component
 4. The code appears in the browser, and you can click "Preview Component" to see it rendered
 
