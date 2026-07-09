@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Component Forge</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0a0a0a; color: #e5e5e5; min-height: 100vh; padding: 2rem; }
+    h1 { font-size: 1.5rem; margin-bottom: 1.5rem; color: #fff; }
+    .container { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+    .panel { background: #141414; border: 1px solid #262626; border-radius: 12px; padding: 1.5rem; }
+    .drop-zone { border: 2px dashed #333; border-radius: 8px; padding: 3rem 2rem; text-align: center; cursor: pointer; transition: border-color 0.2s; }
+    .drop-zone:hover, .drop-zone.drag-over { border-color: #3b82f6; }
+    .drop-zone img { max-width: 100%; max-height: 300px; border-radius: 6px; margin-top: 1rem; }
+    .drop-zone p { color: #888; }
+    button { background: #3b82f6; color: #fff; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-size: 1rem; cursor: pointer; width: 100%; margin-top: 1rem; }
+    button:hover { background: #2563eb; }
+    button:disabled { background: #333; cursor: not-allowed; }
+    .preview-btn { background: #10b981; display: none; }
+    .preview-btn:hover { background: #059669; }
+    pre { background: #1a1a1a; border: 1px solid #262626; border-radius: 8px; padding: 1rem; overflow-x: auto; font-size: 0.85rem; line-height: 1.5; white-space: pre-wrap; max-height: 70vh; overflow-y: auto; }
+    code { color: #a5f3fc; }
+    .status { color: #888; margin-top: 1rem; font-size: 0.9rem; }
+    input[type="file"] { display: none; }
+
+    .loader { display: none; flex-direction: column; align-items: center; justify-content: center; padding: 3rem 1rem; gap: 1.5rem; }
+    .loader.active { display: flex; }
+    .forge-animation { position: relative; width: 80px; height: 80px; }
+    .forge-ring {
+      position: absolute; inset: 0; border-radius: 50%;
+      border: 3px solid transparent; border-top-color: #3b82f6;
+      animation: spin 1.2s linear infinite;
+    }
+    .forge-ring:nth-child(2) {
+      inset: 8px; border-top-color: #8b5cf6;
+      animation-duration: 1.8s; animation-direction: reverse;
+    }
+    .forge-ring:nth-child(3) {
+      inset: 16px; border-top-color: #06b6d4;
+      animation-duration: 2.4s;
+    }
+    .forge-core {
+      position: absolute; inset: 24px; border-radius: 50%;
+      background: radial-gradient(circle, #3b82f6 0%, transparent 70%);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse { 0%, 100% { opacity: 0.4; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.1); } }
+    .loader-text { color: #888; font-size: 0.85rem; text-align: center; }
+    .loader-step { color: #3b82f6; font-size: 0.9rem; font-weight: 500; min-height: 1.2em; }
+
+    @media (max-width: 768px) { .container { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <h1>Component Forge</h1>
+  <div class="container">
+    <div class="panel">
+      <div class="drop-zone" id="dropZone">
+        <p>Drop a screenshot here or click to upload</p>
+        <input type="file" id="fileInput" accept="image/*">
+      </div>
+      <button id="generateBtn" disabled>Generate Component</button>
+      <p class="status" id="status"></p>
+    </div>
+    <div class="panel">
+      <div class="loader" id="loader">
+        <div class="forge-animation">
+          <div class="forge-ring"></div>
+          <div class="forge-ring"></div>
+          <div class="forge-ring"></div>
+          <div class="forge-core"></div>
+        </div>
+        <div class="loader-step" id="loaderStep"></div>
+        <div class="loader-text">Forging your component...</div>
+      </div>
+      <pre id="outputPre"><code id="output">Your generated component will appear here...</code></pre>
+      <button class="preview-btn" id="previewBtn">Preview Component</button>
+    </div>
+  </div>
+
+  <script>
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const generateBtn = document.getElementById('generateBtn');
+    const status = document.getElementById('status');
+    const output = document.getElementById('output');
+    let selectedFile = null;
+
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+    dropZone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropZone.classList.remove('drag-over');
+      handleFile(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener('change', () => handleFile(fileInput.files[0]));
+
+    function handleFile(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      selectedFile = file;
+      generateBtn.disabled = false;
+      const reader = new FileReader();
+      reader.onload = e => {
+        dropZone.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    const loader = document.getElementById('loader');
+    const loaderStep = document.getElementById('loaderStep');
+    const outputPre = document.getElementById('outputPre');
+
+    const steps = [
+      'Uploading screenshot...',
+      'Analyzing layout and colors...',
+      'Identifying components...',
+      'Mapping typography...',
+      'Generating TypeScript interfaces...',
+      'Writing JSX structure...',
+      'Applying Tailwind classes...',
+      'Polishing details...',
+    ];
+
+    generateBtn.addEventListener('click', async () => {
+      if (!selectedFile) return;
+      generateBtn.disabled = true;
+      status.textContent = '';
+      output.textContent = '';
+      outputPre.style.display = 'none';
+      loader.classList.add('active');
+
+      let stepIdx = 0;
+      loaderStep.textContent = steps[0];
+      const stepInterval = setInterval(() => {
+        stepIdx = (stepIdx + 1) % steps.length;
+        loaderStep.textContent = steps[stepIdx];
+      }, 3000);
+
+      const formData = new FormData();
+      formData.append('file', selectedFile);
+
+      try {
+        const res = await fetch('/generate', { method: 'POST', body: formData });
+        const data = await res.json();
+        output.textContent = data.code || 'No output returned.';
+        status.textContent = `Done (${data.status})`;
+        if (data.code) previewBtn.style.display = 'block';
+      } catch (err) {
+        output.textContent = `Error: ${err.message}`;
+        status.textContent = 'Failed';
+      }
+
+      clearInterval(stepInterval);
+      loader.classList.remove('active');
+      outputPre.style.display = '';
+      generateBtn.disabled = false;
+    });
+
+    const previewBtn = document.getElementById('previewBtn');
+    previewBtn.addEventListener('click', async () => {
+      const code = output.textContent;
+      if (!code || code === 'Your generated component will appear here...') return;
+      try {
+        await fetch('/api/preview', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code }),
+        });
+        window.open('http://localhost:5173', '_blank');
+      } catch (err) {
+        status.textContent = 'Preview failed — is the Vite dev server running? (cd preview && npm run dev)';
+      }
+    });
+  </script>
+</body>
+</html>
