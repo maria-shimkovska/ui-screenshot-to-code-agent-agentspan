@@ -29,6 +29,8 @@ make setup
 
 ### Set your API key
 
+Grab your key from the [OpenAI API dashboard](https://platform.openai.com/api-keys), then:
+
 ```bash
 export OPENAI_API_KEY=your-key-here
 ```
