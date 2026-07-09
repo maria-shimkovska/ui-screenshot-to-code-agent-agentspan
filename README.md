@@ -1,5 +1,7 @@
 # Component Forge
 
+![Component Forge](component-forge-github-repo-readme.png)
+
 An AI agent that takes a screenshot of a UI component and generates the React + TypeScript code for it.
 
 Drop a screenshot into the app, and the agent analyzes the layout, colors, spacing, and typography to produce a matching component using Tailwind CSS. You can preview the generated component right in the browser.
