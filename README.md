@@ -23,16 +23,31 @@ Built with [Agentspan](https://github.com/agentspan/agentspan).
 
 ### Install dependencies
 
+**macOS / Linux:**
 ```bash
 make setup
+```
+
+**Windows (or manually):**
+```bash
+pip install -r requirements.txt
+cd preview
+npm install
+cd ..
 ```
 
 ### Set your API key
 
 Grab your key from the [OpenAI API dashboard](https://platform.openai.com/api-keys), then:
 
+**macOS / Linux:**
 ```bash
 export OPENAI_API_KEY=your-key-here
+```
+
+**Windows:**
+```bash
+set OPENAI_API_KEY=your-key-here
 ```
 
 ### Start Agentspan
@@ -46,7 +61,7 @@ This starts the Agentspan server at http://localhost:6767 where you can see trac
 ### Run the app
 
 ```bash
-make run
+python app.py
 ```
 
 This starts the web app at http://localhost:8123 and automatically starts the preview server alongside it.
