@@ -24,11 +24,7 @@ Built with [Agentspan](https://github.com/agentspan/agentspan).
 ### Install dependencies
 
 ```bash
-# Python dependencies
-pip install -r requirements.txt
-
-# Preview app dependencies
-cd preview && npm install && cd ..
+make setup
 ```
 
 ### Set your API key
@@ -48,7 +44,7 @@ This starts the Agentspan server at http://localhost:6767 where you can see trac
 ### Run the app
 
 ```bash
-python app.py
+make run
 ```
 
 This starts the web app at http://localhost:8123 and automatically starts the preview server alongside it.
